@@ -10,19 +10,23 @@ permissions:
 
 concurrency:
   group: check
-  cancel-in-progress: false
+  cancel-in-progress: true # 若上次還沒跑完就先取消，避免排隊塞車
 
 jobs:
   check:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest # 改用標準 x64 runner，避免 ARM 排隊卡住
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - run: pip install playwright
+
       - run: playwright install --with-deps chromium
+
       - run: python check.py
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
